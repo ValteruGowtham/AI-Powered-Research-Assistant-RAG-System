@@ -7,8 +7,8 @@ st.title("📚 AI-Powered Research Assistant")
 st.markdown("Ask questions about your documents or websites. Powered by RAG + LangChain + OpenAI 3.5")
 
 # Backend endpoints
-API_CHAT_URL = "http://localhost:8000/chat"
-API_UPLOAD_URL = "http://localhost:8000/upload"
+API_CHAT_URL = "http://localhost:8001/chat"
+API_UPLOAD_URL = "http://localhost:8001/upload"
 
 # Initialize session history
 if "chat_history" not in st.session_state:

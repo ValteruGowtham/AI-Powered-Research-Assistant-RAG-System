@@ -7,6 +7,6 @@ class EmbeddingGenerator:
 
     def generate_embeddings(self, documents):
 
-        texts = [doc.pag_content for doc in documents]
-        embedddings = self.model.encode(texts, convert_to_tensor=True, show_progress_bar=True)
-        return [texts, embedddings.cpu().numpy()]
+        texts = [doc.page_content for doc in documents]
+        embeddings = self.model.encode(texts, convert_to_tensor=True, show_progress_bar=True)
+        return [texts, embeddings.cpu().numpy()]

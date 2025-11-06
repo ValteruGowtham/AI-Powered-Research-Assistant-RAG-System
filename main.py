@@ -1,5 +1,5 @@
 # main.py
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -56,7 +56,8 @@ async def upload_file(file: UploadFile = File(...)):
         rag_chat.rebuild_index()
         return {"filename": file.filename, "status": "uploaded and indexed"}
     except Exception as e:
-        return {"filename": file.filename, "status": f"upload ok, indexing failed: {e}"}
+        # Surface a proper error code so the frontend can alert accurately
+        raise HTTPException(status_code=500, detail=f"indexing failed: {e}")
 
 
 # --- Chat Endpoint ---

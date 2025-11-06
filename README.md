@@ -6,8 +6,9 @@ A full-stack Retrieval-Augmented Generation (RAG) assistant using LangChain, Ope
 - **Conversational QA** over your own documents (PDF, TXT, DOCX)
 - **Streamlit frontend** for chat and document upload
 - **FastAPI backend** for chat and indexing endpoints
-- **Automatic document chunking and embedding**
+- **Automatic document chunking and embedding** with OpenAI
 - **Source attribution** for every answer
+- **Network-resilient** - Works behind firewalls/proxies
 - **Easy extensibility** for new document types and models
 
 ## Project Structure
@@ -48,7 +49,7 @@ cd "RAG proj"
 ```bash
 pip install -r requirements.txt
 # If requirements.txt is missing, install manually:
-pip install fastapi uvicorn streamlit langchain langchain-community langchain-openai langchain-core langchain-text-splitters python-dotenv sentence-transformers faiss-cpu
+pip install fastapi uvicorn[standard] python-multipart streamlit langchain langchain-community langchain-openai langchain-classic langchain-core langchain-text-splitters python-dotenv sentence-transformers faiss-cpu requests unstructured python-docx pypdf tiktoken
 ```
 
 ### 3. Set Up Environment Variables
@@ -59,9 +60,14 @@ OPENAI_API_KEY=sk-...
 
 ### 4. Start the Backend
 ```bash
-python main.py
+# Windows PowerShell
+& "path/to/python.exe" -m uvicorn main:app --host 127.0.0.1 --port 8001
+
+# Or use the virtual environment
+& ".venv/Scripts/python.exe" -m uvicorn main:app --host 127.0.0.1 --port 8001
 ```
-- Runs FastAPI at `http://localhost:8000`
+- Runs FastAPI at `http://localhost:8001`
+- Note: Port 8001 is used to avoid conflicts with other services
 
 ### 5. Start the Frontend
 ```bash
@@ -84,9 +90,23 @@ streamlit run frontend/app.py
 - **Document types**: Add more loaders in `loaders/all_loaders.py`.
 
 ## Troubleshooting
+
+### Network/Firewall Issues with Embeddings
+If you encounter errors like `Failed to resolve 'openaipublic.blob.core.windows.net'`:
+- This has been fixed by setting `chunk_size=1` in `OpenAIEmbeddings` initialization
+- The system now bypasses the tiktoken download requirement
+- Embeddings still work correctly via OpenAI's API
+
+### Common Issues
 - Ensure your `.env` file is present and correct.
 - If you add new documents, use the upload endpoint or restart the backend to re-index.
 - For CORS or connection issues, make sure both backend and frontend are running.
+- If port 8001 is in use, change the port in both `main.py` startup and `frontend/app.py` API URLs.
+
+### Import Compatibility
+- Uses `langchain-classic` for ConversationalRetrievalChain and ConversationBufferMemory
+- Uses `langchain-openai` for ChatOpenAI and OpenAIEmbeddings
+- Compatible with LangChain v1.x
 
 ## Credits
 - Built with [LangChain](https://python.langchain.com/), [OpenAI](https://platform.openai.com/), [FAISS](https://github.com/facebookresearch/faiss), and [Streamlit](https://streamlit.io/).

@@ -2,9 +2,9 @@ import os
 from dotenv import load_dotenv
 from langchain_community.vectorstores import FAISS
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.chat_models import ChatOpenAI
-from langchain.chains import ConversationalRetrievalChain
-from langchain.memory import ConversationBufferMemory
+from langchain_openai import ChatOpenAI
+from langchain_classic.chains import ConversationalRetrievalChain
+from langchain_classic.memory import ConversationBufferMemory
 
 from loaders.all_loaders import custom_loader
 from utils.splitter import split_text as custom_text_splitter
@@ -18,7 +18,8 @@ class ConversationalRAG:
         if not openai_key:
             raise ValueError("OPENAI_API_KEY not found in .env file")
 
-        self.embedding = OpenAIEmbeddings()
+        # Use chunk_size=1 to bypass tiktoken requirement (fixes network/firewall issues)
+        self.embedding = OpenAIEmbeddings(chunk_size=1)
         self.llm = ChatOpenAI(temperature=0.5, model="gpt-3.5-turbo")
         self.memory = ConversationBufferMemory(memory_key="chat_history", return_messages=True, output_key="answer")
 
